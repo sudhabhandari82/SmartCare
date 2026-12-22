@@ -1,53 +1,21 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import PublicLayout from './components/layout/PublicLayout';
-import FoundationPreview from './components/common/FoundationPreview';
+import Home from './pages/public/Home';
+import About from './pages/public/About';
+import Departments from './pages/public/Departments';
+import Doctors from './pages/public/Doctors';
+import Contact from './pages/public/Contact';
 import PhasePlaceholder from './components/common/PhasePlaceholder';
 
 function App() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
-        <Route path="/" element={<FoundationPreview />} />
-        <Route
-          path="/about"
-          element={
-            <PhasePlaceholder
-              phase="Scheduled for Phase 2"
-              title="About Us"
-              description="The About Us page with SmartCare's mission, vision, core values, and hospital statistics will be built in Phase 2."
-            />
-          }
-        />
-        <Route
-          path="/departments"
-          element={
-            <PhasePlaceholder
-              phase="Scheduled for Phase 2"
-              title="Departments"
-              description="Responsive department cards for Cardiology, Neurology, Orthopedics, Pediatrics, Dermatology, General Medicine, Dentistry, and Gynecology will be built in Phase 2."
-            />
-          }
-        />
-        <Route
-          path="/doctors"
-          element={
-            <PhasePlaceholder
-              phase="Scheduled for Phase 2"
-              title="Our Doctors"
-              description="The searchable and filterable doctor directory with profiles and booking actions will be built in Phase 2."
-            />
-          }
-        />
-        <Route
-          path="/contact"
-          element={
-            <PhasePlaceholder
-              phase="Scheduled for Phase 2"
-              title="Contact Us"
-              description="Hospital contact details, working hours, contact form, and location section will be built in Phase 2."
-            />
-          }
-        />
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/departments" element={<Departments />} />
+        <Route path="/doctors" element={<Doctors />} />
+        <Route path="/contact" element={<Contact />} />
         <Route
           path="/login"
           element={
@@ -65,6 +33,16 @@ function App() {
               phase="Scheduled for Phase 3"
               title="Registration"
               description="Separate Patient and Doctor registration interfaces will be built in Phase 3."
+            />
+          }
+        />
+        <Route
+          path="/patient/dashboard"
+          element={
+            <PhasePlaceholder
+              phase="Scheduled for Phase 4"
+              title="Patient Dashboard"
+              description="The patient dashboard and appointment booking tools will be built in Phase 4."
             />
           }
         />

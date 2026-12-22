@@ -1,0 +1,19 @@
+/* ==========================================================================
+   SmartCare Homepage Composition Styles
+   ========================================================================== */
+
+@import './hero.css';
+@import './sections.css';
+
+.home-section-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-10);
+}
+
+.home-data-note {
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--color-text-light);
+  margin-top: var(--space-6);
+}
