@@ -1,0 +1,443 @@
+/* ==========================================================================
+   SmartCare Authentication UI Styles
+   Pure CSS – covers /login, /register, and /doctor/register
+   ========================================================================== */
+
+.auth-section {
+  padding-top: var(--space-12);
+  padding-bottom: var(--space-16);
+  background-color: var(--color-background);
+}
+
+/* Split Auth Shell (Login) */
+.auth-split-card {
+  max-width: 960px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.auth-brand-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--space-10);
+  background-color: var(--color-primary-hover);
+  background-image: linear-gradient(
+    155deg,
+    var(--color-primary-700) 0%,
+    var(--color-secondary-700) 100%
+  );
+  color: var(--color-text-inverse);
+}
+
+.auth-brand-copy {
+  margin-top: var(--space-8);
+  margin-bottom: var(--space-8);
+}
+
+.auth-brand-copy h2 {
+  color: var(--color-text-inverse);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-snug);
+  margin-bottom: var(--space-3);
+}
+
+.auth-brand-copy p {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.auth-brand-points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.auth-brand-point {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.auth-brand-point-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+}
+
+.auth-brand-footnote {
+  font-size: var(--text-xs);
+  color: rgba(255, 255, 255, 0.78);
+  padding-top: var(--space-5);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* Single Card Shell (Registration) */
+.auth-single-card {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--space-10);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-md);
+}
+
+.auth-form-panel {
+  padding: var(--space-10);
+}
+
+.auth-header {
+  margin-bottom: var(--space-6);
+}
+
+.auth-header--center {
+  text-align: center;
+}
+
+.auth-logo-wrap {
+  display: flex;
+  margin-bottom: var(--space-5);
+}
+
+.auth-logo-wrap--center {
+  justify-content: center;
+}
+
+.auth-logo-wrap--mobile-only {
+  display: none;
+}
+
+.auth-title {
+  font-size: var(--text-2xl);
+  font-weight: var(--font-extrabold);
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
+  margin-bottom: var(--space-2);
+}
+
+.auth-subtitle {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-normal);
+}
+
+/* Role Switcher Tabs (Patient / Doctor Registration) */
+.auth-role-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding: 0.35rem;
+  margin-bottom: var(--space-6);
+  background-color: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.auth-role-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.65rem var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-md);
+  transition: background-color var(--transition-fast), color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.auth-role-tab:hover {
+  color: var(--color-primary-hover);
+}
+
+.auth-role-tab--active {
+  background-color: var(--color-surface);
+  color: var(--color-primary-hover);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Forms */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field .form-control {
+  padding-right: 2.75rem;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.password-toggle-btn:hover {
+  background-color: var(--color-surface-subtle);
+  color: var(--color-text-primary);
+}
+
+/* Password Strength Meter */
+.password-strength {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 2px;
+}
+
+.password-strength-bars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.password-strength-segment {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-border);
+  transition: background-color var(--transition-fast);
+}
+
+.password-strength-segment--weak {
+  background-color: var(--color-error);
+}
+
+.password-strength-segment--fair {
+  background-color: var(--color-warning);
+}
+
+.password-strength-segment--good {
+  background-color: var(--color-secondary);
+}
+
+.password-strength-segment--strong {
+  background-color: var(--color-success);
+}
+
+.password-strength-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.password-strength-label strong {
+  color: var(--color-text-primary);
+}
+
+/* Remember Me / Forgot Password Row */
+.auth-options-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-body);
+  cursor: pointer;
+}
+
+.checkbox-input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.auth-inline-link {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-primary);
+  transition: color var(--transition-fast);
+}
+
+.auth-inline-link:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
+
+.auth-submit-btn {
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+/* Notices & Feedback Banners */
+.auth-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  margin-bottom: var(--space-6);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.auth-notice-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.auth-notice--warning {
+  background-color: var(--color-warning-50);
+  border: 1px solid rgba(217, 119, 6, 0.28);
+  color: var(--color-warning-700);
+}
+
+.auth-notice--info {
+  background-color: var(--color-secondary-soft);
+  border: 1px solid var(--color-secondary-200);
+  color: var(--color-secondary-800);
+}
+
+.auth-notice--success {
+  background-color: var(--color-success-50);
+  border: 1px solid rgba(5, 150, 105, 0.28);
+  color: var(--color-success-700);
+}
+
+.auth-notice--compact {
+  margin-top: var(--space-3);
+  margin-bottom: 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-xs);
+}
+
+.auth-result-card {
+  text-align: center;
+  padding: var(--space-8) var(--space-6);
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
+
+.auth-result-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  margin: 0 auto var(--space-4);
+}
+
+.auth-result-icon--success {
+  background-color: var(--color-success-50);
+  color: var(--color-success);
+}
+
+.auth-result-icon--pending {
+  background-color: var(--color-warning-50);
+  color: var(--color-warning);
+}
+
+.auth-result-icon--info {
+  background-color: var(--color-secondary-soft);
+  color: var(--color-secondary);
+}
+
+.auth-result-card h2 {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-2);
+}
+
+.auth-result-card p {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  max-width: 460px;
+  margin: 0 auto var(--space-6);
+  line-height: 1.65;
+}
+
+.auth-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+/* Auth Footer Switch Links */
+.auth-footer-links {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.auth-demo-note {
+  margin-top: var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 860px) {
+  .auth-split-card {
+    grid-template-columns: 1fr;
+    max-width: 540px;
+  }
+
+  .auth-brand-panel {
+    display: none;
+  }
+
+  .auth-logo-wrap--mobile-only {
+    display: flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .auth-section {
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-12);
+  }
+
+  .auth-form-panel,
+  .auth-single-card {
+    padding: var(--space-6) var(--space-5);
+  }
+
+  .auth-role-tabs {
+    grid-template-columns: 1fr;
+  }
+}
