@@ -19,18 +19,18 @@
 
 .footer-brand-desc {
   margin-top: var(--space-4);
-  margin-bottom: var(--space-5);
   max-width: 320px;
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
   color: #cbd5e1;
 }
 
-/* Social Media Icons */
+/* Social Media Icons (in Contact column) */
 .footer-socials {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  margin-top: var(--space-5);
 }
 
 .footer-social-link {

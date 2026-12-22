@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ChevronRight, LogIn, Menu, UserPlus, X } from 'lucide-react';
-import BrandLogo from '../common/BrandLogo';
+import BrandLogo from './BrandLogo';
 import '../../styles/header.css';
 
 const NAV_LINKS = [
@@ -9,7 +9,7 @@ const NAV_LINKS = [
   { to: '/about', label: 'About Us' },
   { to: '/departments', label: 'Departments' },
   { to: '/doctors', label: 'Doctors' },
-  { to: '/contact', label: 'Contact Us' },
+  { to: '/contact', label: 'Contact' },
 ];
 
 function Header() {
@@ -24,7 +24,7 @@ function Header() {
     setIsMobileMenuOpen(false);
   }, [location.pathname]);
 
-  // Add subtle shadow on scroll
+  // Add elevated shadow on scroll
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 12);
     handleScroll();

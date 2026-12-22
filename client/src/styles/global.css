@@ -474,6 +474,56 @@ ol {
   color: var(--color-text-muted);
 }
 
+.swatch--primary {
+  background-color: var(--color-primary);
+}
+
+.swatch--secondary {
+  background-color: var(--color-secondary);
+}
+
+.swatch--background {
+  background-color: var(--color-background);
+}
+
+.foundation-subtitle {
+  margin-top: var(--space-4);
+}
+
+.foundation-pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.foundation-button-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.foundation-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.foundation-checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.foundation-check-icon {
+  color: var(--color-primary);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
 .token-card-title {
   display: flex;
   align-items: center;

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { HeartPulse } from 'lucide-react';
 
 function BrandLogo({ inverse = false, showTagline = true, onClick }) {
   return (
@@ -9,21 +10,7 @@ function BrandLogo({ inverse = false, showTagline = true, onClick }) {
       onClick={onClick}
     >
       <span className="brand-logo-mark" aria-hidden="true">
-        <svg
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M12 4.5v15M4.5 12h15"
-            stroke="currentColor"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-          />
-          <circle cx="12" cy="12" r="2.2" fill="currentColor" opacity="0.25" />
-        </svg>
+        <HeartPulse size={22} strokeWidth={2.2} />
       </span>
       <span className="brand-logo-text">
         <span className="brand-logo-name">

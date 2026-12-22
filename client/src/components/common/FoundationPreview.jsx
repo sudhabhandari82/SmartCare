@@ -2,12 +2,12 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2, Layout, Palette, Type, ArrowRight } from 'lucide-react';
 
 const PHASE_ONE_DELIVERABLES = [
-  'Structured Vite + React project hierarchy under client/src',
-  'Teal & Blue design system variables (variables.css)',
-  'Pure CSS reset, typography, grid, card & button utilities (global.css)',
-  'Responsive sticky Header with accessible mobile navigation menu',
-  'Professional Footer with links, 8 departments, contact info & socials',
-  'JWT-ready AuthContext & Axios API service skeleton',
+  'Pure CSS design system in styles/variables.css and styles/global.css',
+  'Reusable Header component in components/common/Header.jsx',
+  'Responsive mobile menu with active states and sticky shadow',
+  'Reusable 4-column Footer in components/common/Footer.jsx',
+  'PublicLayout wrapper combining Header, main content, and Footer',
+  'Lucide React icons with zero inline styling across components',
 ];
 
 function FoundationPreview() {
@@ -21,14 +21,14 @@ function FoundationPreview() {
               Phase 1 Complete – UI Foundation
             </span>
             <h1>SmartCare Design System &amp; Layout Shell</h1>
-            <p className="section-subtitle" style={{ marginTop: '1rem' }}>
-              Core styling, teal and blue colour variables, Inter typography,
-              responsive Header, and Footer are configured using pure CSS. Ready
-              to proceed with Phase 2 public website pages.
+            <p className="section-subtitle foundation-subtitle">
+              Global CSS variables, typography, reusable Header, Footer, and
+              PublicLayout are ready using pure CSS. Public website pages will
+              be implemented starting in Phase 2.
             </p>
             <div className="foundation-hero-actions">
               <Link to="/departments" className="btn btn-primary btn-lg">
-                Explore Route Shell
+                Preview Route Shell
                 <ArrowRight size={18} aria-hidden="true" />
               </Link>
               <Link to="/login" className="btn btn-outline btn-lg">
@@ -50,37 +50,28 @@ function FoundationPreview() {
                 <h3>Colour Palette</h3>
               </div>
               <p className="section-subtitle">
-                Healthcare-focused Teal &amp; Blue primary tokens on crisp white
-                and light grey surfaces.
+                Professional Teal &amp; Healthcare Blue on clean white and light
+                grey surfaces.
               </p>
               <div className="swatch-row">
-                <span
-                  className="swatch"
-                  style={{ backgroundColor: 'var(--color-primary-600)' }}
-                />
+                <span className="swatch swatch--primary" aria-hidden="true" />
                 <div className="swatch-meta">
                   <strong>Primary Teal</strong>
-                  <span>#0D9488 (--color-primary-600)</span>
+                  <span>#0D9488 (--color-primary)</span>
                 </div>
               </div>
               <div className="swatch-row">
-                <span
-                  className="swatch"
-                  style={{ backgroundColor: 'var(--color-secondary-600)' }}
-                />
+                <span className="swatch swatch--secondary" aria-hidden="true" />
                 <div className="swatch-meta">
-                  <strong>Secondary Blue</strong>
-                  <span>#0284C7 (--color-secondary-600)</span>
+                  <strong>Healthcare Blue</strong>
+                  <span>#0284C7 (--color-secondary)</span>
                 </div>
               </div>
               <div className="swatch-row">
-                <span
-                  className="swatch"
-                  style={{ backgroundColor: 'var(--color-bg-page)' }}
-                />
+                <span className="swatch swatch--background" aria-hidden="true" />
                 <div className="swatch-meta">
-                  <strong>Page Surface</strong>
-                  <span>#F8FAFC (--color-bg-page)</span>
+                  <strong>Background</strong>
+                  <span>#F8FAFC (--color-background)</span>
                 </div>
               </div>
             </article>
@@ -93,17 +84,17 @@ function FoundationPreview() {
                 <h3>Typography &amp; Badges</h3>
               </div>
               <p className="section-subtitle">
-                Inter sans-serif scale with clean hierarchy and status badges
-                prepared for appointments.
+                Inter sans-serif scale with reusable status badges and rounded
+                button variants.
               </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '1.25rem' }}>
+              <div className="foundation-pill-group">
                 <span className="badge badge-teal">Teal Tag</span>
                 <span className="badge badge-blue">Blue Tag</span>
-                <span className="badge badge-success">Completed</span>
-                <span className="badge badge-warning">Pending</span>
-                <span className="badge badge-danger">High Priority</span>
+                <span className="badge badge-success">Success</span>
+                <span className="badge badge-warning">Warning</span>
+                <span className="badge badge-danger">Error</span>
               </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.625rem', marginTop: '1.25rem' }}>
+              <div className="foundation-button-group">
                 <Link to="/register" className="btn btn-primary btn-sm">
                   Primary
                 </Link>
@@ -123,28 +114,13 @@ function FoundationPreview() {
                 </span>
                 <h3>Phase 1 Deliverables</h3>
               </div>
-              <ul
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '0.625rem',
-                  marginTop: '0.75rem',
-                  fontSize: 'var(--text-sm)',
-                }}
-              >
+              <ul className="foundation-checklist">
                 {PHASE_ONE_DELIVERABLES.map((item) => (
-                  <li
-                    key={item}
-                    style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}
-                  >
+                  <li key={item} className="foundation-checklist-item">
                     <CheckCircle2
                       size={16}
                       aria-hidden="true"
-                      style={{
-                        color: 'var(--color-primary-600)',
-                        flexShrink: 0,
-                        marginTop: '3px',
-                      }}
+                      className="foundation-check-icon"
                     />
                     <span>{item}</span>
                   </li>

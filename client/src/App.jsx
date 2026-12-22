@@ -68,6 +68,26 @@ function App() {
             />
           }
         />
+        <Route
+          path="/privacy-policy"
+          element={
+            <PhasePlaceholder
+              phase="Legal Notice"
+              title="Privacy Policy"
+              description="SmartCare's privacy policy details will be published here."
+            />
+          }
+        />
+        <Route
+          path="/terms-and-conditions"
+          element={
+            <PhasePlaceholder
+              phase="Legal Notice"
+              title="Terms and Conditions"
+              description="SmartCare's terms and conditions will be published here."
+            />
+          }
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
