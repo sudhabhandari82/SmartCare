@@ -1,0 +1,12 @@
+{
+  "name": "smartcare",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "client": "npm run dev --prefix client",
+    "build:client": "npm run build --prefix client",
+    "server": "npm run dev --prefix server",
+    "start:server": "npm start --prefix server",
+    "seed:admin": "npm run seed:admin --prefix server"
+  }
+}
