@@ -1,7 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ChevronRight, LogIn, Menu, UserPlus, X } from 'lucide-react';
+import {
+  ChevronRight,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Menu,
+  UserPlus,
+  X,
+} from 'lucide-react';
 import BrandLogo from './BrandLogo';
+import { getDashboardPathForRole, useAuth } from '../../context/AuthContext';
 import '../../styles/header.css';
 
 const NAV_LINKS = [
@@ -13,11 +22,17 @@ const NAV_LINKS = [
 ];
 
 function Header() {
+  const { isAuthenticated, role, logout } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
+  const dashboardPath = getDashboardPathForRole(role);
 
   const closeMenu = () => setIsMobileMenuOpen(false);
+  const handleLogout = () => {
+    logout();
+    closeMenu();
+  };
 
   // Close mobile drawer when route changes
   useEffect(() => {
@@ -76,14 +91,33 @@ function Header() {
           </nav>
 
           <div className="header-actions">
-            <Link to="/login" className="btn btn-ghost">
-              <LogIn size={16} aria-hidden="true" />
-              Login
-            </Link>
-            <Link to="/register" className="btn btn-primary">
-              <UserPlus size={16} aria-hidden="true" />
-              Register
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <Link to={dashboardPath} className="btn btn-primary">
+                  <LayoutDashboard size={16} aria-hidden="true" />
+                  Dashboard
+                </Link>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={handleLogout}
+                >
+                  <LogOut size={16} aria-hidden="true" />
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="btn btn-ghost">
+                  <LogIn size={16} aria-hidden="true" />
+                  Login
+                </Link>
+                <Link to="/register" className="btn btn-primary">
+                  <UserPlus size={16} aria-hidden="true" />
+                  Register
+                </Link>
+              </>
+            )}
           </div>
 
           <button
@@ -138,14 +172,41 @@ function Header() {
         </ul>
 
         <div className="mobile-nav-actions">
-          <Link to="/login" className="btn btn-outline" onClick={closeMenu}>
-            <LogIn size={16} aria-hidden="true" />
-            Login
-          </Link>
-          <Link to="/register" className="btn btn-primary" onClick={closeMenu}>
-            <UserPlus size={16} aria-hidden="true" />
-            Register
-          </Link>
+          {isAuthenticated ? (
+            <>
+              <Link
+                to={dashboardPath}
+                className="btn btn-primary"
+                onClick={closeMenu}
+              >
+                <LayoutDashboard size={16} aria-hidden="true" />
+                Dashboard
+              </Link>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={handleLogout}
+              >
+                <LogOut size={16} aria-hidden="true" />
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="btn btn-outline" onClick={closeMenu}>
+                <LogIn size={16} aria-hidden="true" />
+                Login
+              </Link>
+              <Link
+                to="/register"
+                className="btn btn-primary"
+                onClick={closeMenu}
+              >
+                <UserPlus size={16} aria-hidden="true" />
+                Register
+              </Link>
+            </>
+          )}
         </div>
       </nav>
     </>

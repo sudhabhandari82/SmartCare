@@ -1,14 +1,17 @@
 import { useMemo, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import {
+  AlertCircle,
   CheckCircle2,
   Eye,
   EyeOff,
+  Loader2,
   Stethoscope,
   User,
   UserPlus,
 } from 'lucide-react';
 import BrandLogo from '../../components/common/BrandLogo';
+import { registerPatientRequest } from '../../services/authService';
 import {
   evaluatePasswordStrength,
   validatePatientRegistration,
@@ -32,6 +35,9 @@ function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [apiError, setApiError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
 
   const passwordStrength = useMemo(
     () => evaluatePasswordStrength(formData.password),
@@ -51,20 +57,44 @@ function Register() {
     }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const validationErrors = validatePatientRegistration(formData);
 
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
+      setApiError('');
       return;
     }
 
-    // Frontend-only phase: clear sensitive fields and never store passwords
-    // or simulate authenticated state.
     setErrors({});
-    setFormData(INITIAL_PATIENT_FORM);
-    setIsSubmitted(true);
+    setApiError('');
+    setIsSubmitting(true);
+
+    try {
+      const response = await registerPatientRequest({
+        name: formData.fullName.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        password: formData.password,
+        dateOfBirth: formData.dateOfBirth,
+        gender: formData.gender,
+        address: formData.address.trim(),
+      });
+      setFormData(INITIAL_PATIENT_FORM);
+      setSuccessMessage(
+        response?.message ||
+          'Patient account registered successfully. You can now log in.'
+      );
+      setIsSubmitted(true);
+    } catch (error) {
+      setApiError(
+        error.response?.data?.message ||
+          'Unable to complete registration. Please check your details and try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -114,12 +144,8 @@ function Register() {
               >
                 <CheckCircle2 size={28} />
               </span>
-              <h2>Registration Details Validated</h2>
-              <p>
-                Your patient registration form passed frontend validation.
-                Backend account creation is not connected yet, so no account has
-                been created and no password was stored.
-              </p>
+              <h2>Registration Complete</h2>
+              <p>{successMessage}</p>
               <div className="auth-result-actions">
                 <Link to="/login" className="btn btn-primary">
                   Go to Login
@@ -135,6 +161,16 @@ function Register() {
             </div>
           ) : (
             <form className="auth-form" onSubmit={handleSubmit} noValidate>
+              {apiError && (
+                <div className="auth-notice auth-notice--error" role="alert">
+                  <AlertCircle
+                    size={18}
+                    className="auth-notice-icon"
+                    aria-hidden="true"
+                  />
+                  <span>{apiError}</span>
+                </div>
+              )}
               <div className="form-row">
                 <div className="form-group">
                   <label htmlFor="patient-fullName" className="form-label">
@@ -436,9 +472,19 @@ function Register() {
               <button
                 type="submit"
                 className="btn btn-primary btn-lg auth-submit-btn"
+                disabled={isSubmitting}
               >
-                <UserPlus size={18} aria-hidden="true" />
-                Register as Patient
+                {isSubmitting ? (
+                  <>
+                    <Loader2 size={18} className="spin-icon" aria-hidden="true" />
+                    Creating Account...
+                  </>
+                ) : (
+                  <>
+                    <UserPlus size={18} aria-hidden="true" />
+                    Register as Patient
+                  </>
+                )}
               </button>
             </form>
           )}

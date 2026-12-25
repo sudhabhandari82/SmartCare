@@ -1,15 +1,18 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
+  AlertCircle,
   CalendarCheck,
   Eye,
   EyeOff,
   Info,
+  Loader2,
   LogIn,
   ShieldCheck,
   Stethoscope,
 } from 'lucide-react';
 import BrandLogo from '../../components/common/BrandLogo';
+import { getDashboardPathForRole, useAuth } from '../../context/AuthContext';
 import { validateLoginForm } from '../../utils/authValidation';
 import '../../styles/auth.css';
 
@@ -20,18 +23,27 @@ const INITIAL_LOGIN_FORM = {
 };
 
 function Login() {
+  const { isAuthenticated, isInitialized, role, login, isLoading } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [formData, setFormData] = useState(INITIAL_LOGIN_FORM);
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
   const [showForgotNotice, setShowForgotNotice] = useState(false);
-  const [submittedNotice, setSubmittedNotice] = useState(false);
+  const [apiError, setApiError] = useState('');
+
+  // Already logged in → go straight to role dashboard
+  if (isInitialized && isAuthenticated) {
+    return <Navigate to={getDashboardPathForRole(role)} replace />;
+  }
 
   const handleChange = (event) => {
     const { name, type, value, checked } = event.target;
     const nextValue = type === 'checkbox' ? checked : value;
 
     setFormData((prev) => ({ ...prev, [name]: nextValue }));
-    if (submittedNotice) setSubmittedNotice(false);
+    if (apiError) setApiError('');
 
     if (errors[name]) {
       setErrors((prev) => {
@@ -42,21 +54,42 @@ function Login() {
     }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const validationErrors = validateLoginForm(formData);
 
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
-      setSubmittedNotice(false);
+      setApiError('');
       return;
     }
 
-    // Frontend-only phase: clear password in memory, do not store credentials
-    // and do not simulate authenticated JWT state.
     setErrors({});
-    setFormData((prev) => ({ ...prev, password: '' }));
-    setSubmittedNotice(true);
+    setApiError('');
+
+    try {
+      const user = await login({
+        email: formData.email.trim(),
+        password: formData.password,
+        remember: formData.rememberMe,
+      });
+
+      const fromPath = location.state?.from?.pathname;
+      const defaultPath = getDashboardPathForRole(user.role);
+      const canUseFrom =
+        fromPath &&
+        ((user.role === 'patient' && fromPath.startsWith('/patient')) ||
+          (user.role === 'doctor' && fromPath.startsWith('/doctor')) ||
+          (user.role === 'admin' && fromPath.startsWith('/admin')));
+
+      navigate(canUseFrom ? fromPath : defaultPath, { replace: true });
+    } catch (error) {
+      setFormData((prev) => ({ ...prev, password: '' }));
+      setApiError(
+        error.response?.data?.message ||
+          'Unable to sign in right now. Please verify the server is running and try again.'
+      );
+    }
   };
 
   return (
@@ -92,13 +125,13 @@ function Login() {
                   <span className="auth-brand-point-icon" aria-hidden="true">
                     <ShieldCheck size={16} />
                   </span>
-                  <span>Prepared for JWT-based backend authentication</span>
+                  <span>Protected by JWT &amp; role-based access control</span>
                 </li>
               </ul>
             </div>
 
             <p className="auth-brand-footnote">
-              SmartCare Hospital Management System – Frontend Authentication UI
+              SmartCare Hospital Management System
             </p>
           </aside>
 
@@ -116,18 +149,14 @@ function Login() {
               </p>
             </div>
 
-            {submittedNotice && (
-              <div className="auth-notice auth-notice--info" role="status">
-                <Info
+            {apiError && (
+              <div className="auth-notice auth-notice--error" role="alert">
+                <AlertCircle
                   size={18}
                   className="auth-notice-icon"
                   aria-hidden="true"
                 />
-                <span>
-                  Your credentials passed frontend validation. Backend
-                  authentication is not connected yet, so you have not been
-                  signed in and your password was not stored.
-                </span>
+                <span>{apiError}</span>
               </div>
             )}
 
@@ -147,6 +176,7 @@ function Login() {
                   placeholder="you@example.com"
                   value={formData.email}
                   onChange={handleChange}
+                  disabled={isLoading}
                   aria-invalid={Boolean(errors.email)}
                   aria-describedby={
                     errors.email ? 'login-email-error' : undefined
@@ -175,6 +205,7 @@ function Login() {
                     placeholder="Enter your password"
                     value={formData.password}
                     onChange={handleChange}
+                    disabled={isLoading}
                     aria-invalid={Boolean(errors.password)}
                     aria-describedby={
                       errors.password ? 'login-password-error' : undefined
@@ -210,6 +241,7 @@ function Login() {
                     className="checkbox-input"
                     checked={formData.rememberMe}
                     onChange={handleChange}
+                    disabled={isLoading}
                   />
                   <span>Remember me</span>
                 </label>
@@ -234,8 +266,8 @@ function Login() {
                     aria-hidden="true"
                   />
                   <span>
-                    Password reset will be enabled once backend email services
-                    are integrated.
+                    Password reset will be enabled once email services are
+                    integrated.
                   </span>
                 </div>
               )}
@@ -243,9 +275,19 @@ function Login() {
               <button
                 type="submit"
                 className="btn btn-primary btn-lg auth-submit-btn"
+                disabled={isLoading}
               >
-                <LogIn size={18} aria-hidden="true" />
-                Login
+                {isLoading ? (
+                  <>
+                    <Loader2 size={18} className="spin-icon" aria-hidden="true" />
+                    Signing In...
+                  </>
+                ) : (
+                  <>
+                    <LogIn size={18} aria-hidden="true" />
+                    Login
+                  </>
+                )}
               </button>
             </form>
 

@@ -5,11 +5,13 @@ import {
   Clock,
   Eye,
   EyeOff,
+  Loader2,
   Stethoscope,
   User,
   UserPlus,
 } from 'lucide-react';
 import BrandLogo from '../../components/common/BrandLogo';
+import { registerDoctorRequest } from '../../services/authService';
 import {
   DOCTOR_SPECIALIZATIONS,
   evaluatePasswordStrength,
@@ -34,6 +36,9 @@ function DoctorRegister() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [apiError, setApiError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
 
   const passwordStrength = useMemo(
     () => evaluatePasswordStrength(formData.password),
@@ -53,20 +58,44 @@ function DoctorRegister() {
     }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const validationErrors = validateDoctorRegistration(formData);
 
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
+      setApiError('');
       return;
     }
 
-    // Frontend-only phase: clear sensitive fields, never auto-approve doctor
-    // accounts, and do not store passwords or fake tokens.
     setErrors({});
-    setFormData(INITIAL_DOCTOR_FORM);
-    setIsSubmitted(true);
+    setApiError('');
+    setIsSubmitting(true);
+
+    try {
+      const response = await registerDoctorRequest({
+        name: formData.fullName.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        specialization: formData.specialization,
+        qualification: formData.qualification.trim(),
+        experience: formData.experienceYears,
+        password: formData.password,
+      });
+      setFormData(INITIAL_DOCTOR_FORM);
+      setSuccessMessage(
+        response?.message ||
+          'Doctor registration submitted. Administrator approval is required before you can log in.'
+      );
+      setIsSubmitted(true);
+    } catch (error) {
+      setApiError(
+        error.response?.data?.message ||
+          'Unable to submit doctor registration. Please check your details and try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -129,13 +158,7 @@ function DoctorRegister() {
                 <Clock size={28} />
               </span>
               <h2>Pending Administrator Approval</h2>
-              <p>
-                Your doctor registration details passed frontend validation.
-                Backend registration is not connected yet, so no account has
-                been created or approved and no password was stored. Once the
-                backend is integrated, applications remain pending until
-                verified by an administrator.
-              </p>
+              <p>{successMessage}</p>
               <div className="auth-result-actions">
                 <Link to="/login" className="btn btn-primary">
                   Return to Login
@@ -151,6 +174,16 @@ function DoctorRegister() {
             </div>
           ) : (
             <form className="auth-form" onSubmit={handleSubmit} noValidate>
+              {apiError && (
+                <div className="auth-notice auth-notice--error" role="alert">
+                  <AlertCircle
+                    size={18}
+                    className="auth-notice-icon"
+                    aria-hidden="true"
+                  />
+                  <span>{apiError}</span>
+                </div>
+              )}
               <div className="form-row">
                 <div className="form-group">
                   <label htmlFor="doctor-fullName" className="form-label">
@@ -468,9 +501,19 @@ function DoctorRegister() {
               <button
                 type="submit"
                 className="btn btn-primary btn-lg auth-submit-btn"
+                disabled={isSubmitting}
               >
-                <UserPlus size={18} aria-hidden="true" />
-                Submit Doctor Application
+                {isSubmitting ? (
+                  <>
+                    <Loader2 size={18} className="spin-icon" aria-hidden="true" />
+                    Submitting Application...
+                  </>
+                ) : (
+                  <>
+                    <UserPlus size={18} aria-hidden="true" />
+                    Submit Doctor Application
+                  </>
+                )}
               </button>
             </form>
           )}
