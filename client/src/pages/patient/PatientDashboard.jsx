@@ -101,9 +101,9 @@ function PatientDashboard() {
             your SmartCare dashboard.
           </p>
         </div>
-        <Link to="/patient/doctors" className="btn btn-primary">
+        <Link to="/patient/book-appointment" className="btn btn-primary">
           <Stethoscope size={16} aria-hidden="true" />
-          Find a Doctor
+          Book Appointment
         </Link>
       </section>
 
@@ -204,9 +204,9 @@ function PatientDashboard() {
                   {nextAppointment.doctorName || 'Doctor'}
                 </p>
                 <p className="record-item-meta">
-                  {nextAppointment.specialization || 'General'} &middot;{' '}
-                  {nextAppointment.date || 'Date TBA'}{' '}
-                  {nextAppointment.time ? `at ${nextAppointment.time}` : ''}
+                  {nextAppointment.specialization || nextAppointment.department || 'General'} &middot;{' '}
+                  {nextAppointment.appointmentDate || nextAppointment.date || 'Date TBA'}{' '}
+                  {nextAppointment.startTime ? `at ${nextAppointment.startTime}` : ''}
                 </p>
               </div>
               <span

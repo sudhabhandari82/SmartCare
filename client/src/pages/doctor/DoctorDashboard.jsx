@@ -92,7 +92,7 @@ function DoctorDashboard() {
 
   const todaysAppointments = useMemo(() => {
     if (!apiAvailable) return [];
-    return appointments.filter((item) => isToday(item.date));
+    return appointments.filter((item) => isToday(item.appointmentDate || item.date));
   }, [appointments, apiAvailable]);
 
   const upcomingAppointments = useMemo(() => {
@@ -227,7 +227,7 @@ function DoctorDashboard() {
                       {item.patientName || 'Patient'}
                     </p>
                     <p className="record-item-meta">
-                      {item.time || 'Time TBA'}
+                      {item.startTime ? `${item.startTime} – ${item.endTime}` : item.time || 'Time TBA'}
                     </p>
                   </div>
                   <span
@@ -315,8 +315,8 @@ function DoctorDashboard() {
                     {item.patientName || 'Patient'}
                   </p>
                   <p className="record-item-meta">
-                    {item.date || 'Date TBA'}{' '}
-                    {item.time ? `at ${item.time}` : ''}
+                    {item.appointmentDate || item.date || 'Date TBA'}{' '}
+                    {item.startTime ? `at ${item.startTime}` : item.time ? `at ${item.time}` : ''}
                   </p>
                 </div>
                 <span

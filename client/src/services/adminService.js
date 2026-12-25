@@ -72,6 +72,19 @@ export async function getAdminAppointments(params = {}) {
   return data?.data || [];
 }
 
+export async function updateAppointmentPriority(id, priority) {
+  const { data } = await api.patch(
+    `/admin/appointments/${encodeURIComponent(id)}/priority`,
+    { priority }
+  );
+  return data;
+}
+
+export async function getPriorityQueue() {
+  const { data } = await api.get('/admin/appointments/priority-queue');
+  return data;
+}
+
 export async function cancelAppointment(id, reason) {
   const { data } = await api.patch(
     `/admin/appointments/${encodeURIComponent(id)}/cancel`,

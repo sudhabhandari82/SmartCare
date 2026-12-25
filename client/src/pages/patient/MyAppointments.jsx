@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, CalendarDays, Info, Loader2, X } from 'lucide-react';
-import { getPatientAppointments } from '../../services/patientService';
+import { AlertCircle, CalendarDays, CheckCircle2, Info, Loader2, X } from 'lucide-react';
+import {
+  cancelMyAppointment,
+  getPatientAppointments,
+} from '../../services/patientService';
 
 const STATUS_BADGE_CLASS = {
   pending: 'status-badge--pending',
@@ -18,34 +21,52 @@ function MyAppointments() {
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState('upcoming');
   const [selectedAppointment, setSelectedAppointment] = useState(null);
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [cancelReason, setCancelReason] = useState('');
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [actionMessage, setActionMessage] = useState('');
+
+  const loadAppointments = useCallback(async () => {
+    setIsLoading(true);
+    setError('');
+    try {
+      const result = await getPatientAppointments();
+      setApiAvailable(result.available);
+      setAppointments(result.data);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          'Unable to retrieve your appointments.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let isMounted = true;
-
-    async function loadAppointments() {
-      setIsLoading(true);
-      setError('');
-      try {
-        const result = await getPatientAppointments();
-        if (!isMounted) return;
-        setApiAvailable(result.available);
-        setAppointments(result.data);
-      } catch (err) {
-        if (!isMounted) return;
-        setError(
-          err.response?.data?.message ||
-            'Unable to retrieve your appointments.'
-        );
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
-    }
-
     loadAppointments();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  }, [loadAppointments]);
+
+  const handleConfirmCancel = async (event) => {
+    event.preventDefault();
+    if (!cancelTarget) return;
+    setIsCancelling(true);
+    setError('');
+    setActionMessage('');
+    try {
+      await cancelMyAppointment(cancelTarget.id, cancelReason.trim());
+      setActionMessage('Appointment cancelled successfully.');
+      setCancelTarget(null);
+      setCancelReason('');
+      await loadAppointments();
+    } catch (err) {
+      setError(
+        err.response?.data?.message || 'Unable to cancel appointment.'
+      );
+    } finally {
+      setIsCancelling(false);
+    }
+  };
 
   const filteredAppointments = useMemo(() => {
     return appointments.filter((item) => {
@@ -71,8 +92,8 @@ function MyAppointments() {
             and Cancelled
           </p>
         </div>
-        <Link to="/patient/doctors" className="btn btn-primary btn-sm">
-          Find a Doctor
+        <Link to="/patient/book-appointment" className="btn btn-primary btn-sm">
+          Book Appointment
         </Link>
       </div>
 
@@ -105,6 +126,13 @@ function MyAppointments() {
         <div className="dashboard-alert dashboard-alert--error" role="alert">
           <AlertCircle size={18} className="dashboard-alert-icon" aria-hidden="true" />
           <span>{error}</span>
+        </div>
+      )}
+
+      {actionMessage && (
+        <div className="dashboard-alert dashboard-alert--success" role="status">
+          <CheckCircle2 size={18} className="dashboard-alert-icon" aria-hidden="true" />
+          <span>{actionMessage}</span>
         </div>
       )}
 
@@ -144,6 +172,7 @@ function MyAppointments() {
         <div className="record-list">
           {filteredAppointments.map((appointment) => {
             const statusKey = (appointment.status || 'pending').toLowerCase();
+            const canCancel = statusKey === 'pending' || statusKey === 'accepted';
             return (
               <article
                 key={appointment.id || appointment._id}
@@ -154,9 +183,9 @@ function MyAppointments() {
                     {appointment.doctorName || 'Doctor'}
                   </p>
                   <p className="record-item-meta">
-                    {appointment.specialization || 'Department'} &middot;{' '}
-                    {appointment.date || 'Date TBA'}{' '}
-                    {appointment.time ? `at ${appointment.time}` : ''}
+                    {appointment.specialization || appointment.department || 'Department'} &middot;{' '}
+                    {appointment.appointmentDate || appointment.date || 'Date TBA'}{' '}
+                    {appointment.startTime ? `· ${appointment.startTime} – ${appointment.endTime}` : ''}
                   </p>
                 </div>
 
@@ -175,6 +204,18 @@ function MyAppointments() {
                   >
                     View Details
                   </button>
+                  {canCancel && (
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm btn-danger-outline"
+                      onClick={() => {
+                        setCancelTarget(appointment);
+                        setCancelReason('');
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  )}
                 </div>
               </article>
             );
@@ -207,18 +248,33 @@ function MyAppointments() {
                 </p>
                 <p className="doctor-modal-detail-row">
                   <strong>Specialization:</strong>{' '}
-                  {selectedAppointment.specialization || '—'}
+                  {selectedAppointment.specialization || selectedAppointment.department || '—'}
                 </p>
                 <p className="doctor-modal-detail-row">
                   <strong>Date &amp; Time:</strong>{' '}
-                  {selectedAppointment.date || '—'} {selectedAppointment.time || ''}
+                  {selectedAppointment.appointmentDate || selectedAppointment.date || '—'}{' '}
+                  {selectedAppointment.startTime
+                    ? `${selectedAppointment.startTime} – ${selectedAppointment.endTime}`
+                    : ''}
                 </p>
                 <p className="doctor-modal-detail-row">
                   <strong>Status:</strong> {selectedAppointment.status || 'Pending'}
                 </p>
-                {selectedAppointment.notes && (
+                {selectedAppointment.reasonForVisit && (
                   <p className="doctor-modal-detail-row">
-                    <strong>Notes:</strong> {selectedAppointment.notes}
+                    <strong>Reason:</strong> {selectedAppointment.reasonForVisit}
+                  </p>
+                )}
+                {selectedAppointment.rejectionReason && (
+                  <p className="doctor-modal-detail-row">
+                    <strong>Rejection Reason:</strong>{' '}
+                    {selectedAppointment.rejectionReason}
+                  </p>
+                )}
+                {selectedAppointment.cancellationReason && (
+                  <p className="doctor-modal-detail-row">
+                    <strong>Cancellation Reason:</strong>{' '}
+                    {selectedAppointment.cancellationReason}
                   </p>
                 )}
               </div>
@@ -229,6 +285,58 @@ function MyAppointments() {
               >
                 Close
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {cancelTarget && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pat-cancel-modal-title"
+          onClick={() => setCancelTarget(null)}
+        >
+          <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
+            <div className="confirm-modal-body">
+              <h2 id="pat-cancel-modal-title">Cancel Appointment</h2>
+              <p>
+                Are you sure you want to cancel your appointment with{' '}
+                <strong>{cancelTarget.doctorName}</strong> on{' '}
+                <strong>{cancelTarget.appointmentDate}</strong>?
+              </p>
+              <form onSubmit={handleConfirmCancel} className="profile-form" noValidate>
+                <div className="form-group">
+                  <label htmlFor="pat-cancel-reason" className="form-label">
+                    Reason (optional)
+                  </label>
+                  <input
+                    id="pat-cancel-reason"
+                    type="text"
+                    className="form-control"
+                    placeholder="Optional reason for cancelling..."
+                    value={cancelReason}
+                    onChange={(e) => setCancelReason(e.target.value)}
+                  />
+                </div>
+                <div className="confirm-modal-actions">
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => setCancelTarget(null)}
+                  >
+                    Keep Appointment
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn btn-danger"
+                    disabled={isCancelling}
+                  >
+                    {isCancelling ? 'Cancelling...' : 'Confirm Cancel'}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>

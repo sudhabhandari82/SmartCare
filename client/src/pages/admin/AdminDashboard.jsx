@@ -289,11 +289,11 @@ function AdminDashboard() {
                       {item.patientName} &rarr; {item.doctorName}
                     </p>
                     <p className="record-item-meta">
-                      {item.department} &middot; {formatDate(item.date)} &middot;{' '}
-                      {item.timeSlot}
+                      {item.department} &middot; {formatDate(item.appointmentDate || item.date)} &middot;{' '}
+                      {item.startTime ? `${item.startTime} – ${item.endTime}` : item.timeSlot}
                     </p>
                   </div>
-                  <span className={`status-badge status-badge--${item.status}`}>
+                  <span className={`status-badge status-badge--${(item.status || 'Pending').toLowerCase()}`}>
                     {item.status}
                   </span>
                 </article>

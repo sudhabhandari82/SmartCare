@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   BriefcaseMedical,
@@ -43,7 +44,6 @@ function FindDoctors() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSpecialization, setSelectedSpecialization] = useState('All');
   const [activeDoctor, setActiveDoctor] = useState(null);
-  const [bookingNotice, setBookingNotice] = useState('');
 
   const loadDoctors = useCallback(async () => {
     setIsLoading(true);
@@ -81,11 +81,7 @@ function FindDoctors() {
     });
   }, [doctors, searchQuery, selectedSpecialization]);
 
-  const handleBookClick = (doctor) => {
-    setBookingNotice(
-      `Appointment booking with ${doctor.name || 'this doctor'} will be enabled once the scheduling backend API is implemented.`
-    );
-  };
+  const handleBookClick = () => {};
 
   return (
     <>
@@ -139,13 +135,6 @@ function FindDoctors() {
           ))}
         </div>
       </div>
-
-      {bookingNotice && (
-        <div className="dashboard-alert dashboard-alert--info" role="status">
-          <Info size={18} className="dashboard-alert-icon" aria-hidden="true" />
-          <span>{bookingNotice}</span>
-        </div>
-      )}
 
       {error && (
         <div className="dashboard-alert dashboard-alert--error" role="alert">
@@ -247,13 +236,14 @@ function FindDoctors() {
                     >
                       View Profile
                     </button>
-                    <button
-                      type="button"
+                    <Link
+                      to={`/patient/book-appointment?doctor=${encodeURIComponent(
+                        doctor.id || doctor._id
+                      )}&dept=${encodeURIComponent(spec)}`}
                       className="btn btn-primary btn-sm"
-                      onClick={() => handleBookClick(doctor)}
                     >
                       Book Appointment
-                    </button>
+                    </Link>
                   </div>
                 </div>
               </article>
@@ -288,16 +278,15 @@ function FindDoctors() {
                 {activeDoctor.qualification || activeDoctor.profile?.qualification || 'Qualified Specialist'}
               </p>
               <div className="doctor-modal-actions">
-                <button
-                  type="button"
+                <Link
+                  to={`/patient/book-appointment?doctor=${encodeURIComponent(
+                    activeDoctor.id || activeDoctor._id
+                  )}`}
                   className="btn btn-primary"
-                  onClick={() => {
-                    handleBookClick(activeDoctor);
-                    setActiveDoctor(null);
-                  }}
+                  onClick={() => setActiveDoctor(null)}
                 >
                   Book Appointment
-                </button>
+                </Link>
                 <button
                   type="button"
                   className="btn btn-outline"

@@ -1,6 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   CalendarDays,
+  CalendarPlus,
   FileText,
   LayoutDashboard,
   LogOut,
@@ -14,6 +15,7 @@ import { useAuth } from '../../context/AuthContext';
 
 const PATIENT_NAV_ITEMS = [
   { to: '/patient/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
+  { to: '/patient/book-appointment', label: 'Book Appointment', Icon: CalendarPlus },
   { to: '/patient/doctors', label: 'Find Doctors', Icon: Stethoscope },
   { to: '/patient/appointments', label: 'My Appointments', Icon: CalendarDays },
   { to: '/patient/medical-history', label: 'Medical History', Icon: FileText },

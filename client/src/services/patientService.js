@@ -1,9 +1,5 @@
 import api from './api';
 
-/**
- * Helper to gracefully distinguish missing (not-yet-implemented) backend
- * endpoints from real server/network failures.
- */
 async function fetchOptionalCollection(endpoint, params) {
   try {
     const { data } = await api.get(endpoint, { params });
@@ -21,10 +17,6 @@ async function fetchOptionalCollection(endpoint, params) {
   }
 }
 
-/**
- * Retrieves authenticated patient user data from the live /api/auth/me API,
- * and checks /api/patients/profile if implemented in future phases.
- */
 export async function getPatientProfile() {
   const { data: meResponse } = await api.get('/auth/me');
   const user = meResponse?.data || null;
@@ -48,9 +40,6 @@ export async function getPatientProfile() {
   }
 }
 
-/**
- * Prepared for future PUT /api/patients/profile backend integration.
- */
 export async function updatePatientProfile(payload) {
   try {
     const { data } = await api.put('/patients/profile', payload);
@@ -67,9 +56,6 @@ export async function updatePatientProfile(payload) {
   }
 }
 
-/**
- * Prepared for future GET /api/doctors backend endpoint.
- */
 export function getApprovedDoctors({ search = '', specialization = '' } = {}) {
   const params = {};
   if (search.trim()) params.search = search.trim();
@@ -79,23 +65,56 @@ export function getApprovedDoctors({ search = '', specialization = '' } = {}) {
   return fetchOptionalCollection('/doctors', params);
 }
 
-/**
- * Prepared for future GET /api/patients/appointments backend endpoint.
- */
-export function getPatientAppointments() {
-  return fetchOptionalCollection('/patients/appointments');
+export async function getActiveDepartments() {
+  const { data } = await api.get('/departments');
+  return data?.data || [];
 }
 
-/**
- * Prepared for future GET /api/patients/medical-history backend endpoint.
- */
+export async function getDoctorRecommendations({
+  specialization = '',
+  date = '',
+  search = '',
+} = {}) {
+  const params = {};
+  if (specialization && specialization !== 'All') {
+    params.specialization = specialization;
+  }
+  if (date) params.date = date;
+  if (search.trim()) params.search = search.trim();
+
+  const { data } = await api.get('/doctors/recommendations', { params });
+  return data?.data || [];
+}
+
+export async function getDoctorAvailableSlots(doctorId, date) {
+  const { data } = await api.get(
+    `/doctors/${encodeURIComponent(doctorId)}/available-slots`,
+    { params: date ? { date } : undefined }
+  );
+  return data?.data || { availableSlots: [], earliestSlot: null };
+}
+
+export async function bookAppointment(payload) {
+  const { data } = await api.post('/appointments', payload);
+  return data;
+}
+
+export async function cancelMyAppointment(id, reason = '') {
+  const { data } = await api.patch(
+    `/appointments/${encodeURIComponent(id)}/cancel`,
+    { reason }
+  );
+  return data;
+}
+
+export function getPatientAppointments() {
+  return fetchOptionalCollection('/appointments/my');
+}
+
 export function getMedicalHistory() {
   return fetchOptionalCollection('/patients/medical-history');
 }
 
-/**
- * Prepared for future GET /api/patients/prescriptions backend endpoint.
- */
 export function getPrescriptions() {
   return fetchOptionalCollection('/patients/prescriptions');
 }

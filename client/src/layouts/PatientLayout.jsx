@@ -8,6 +8,10 @@ const PAGE_META = {
     title: 'Patient Dashboard',
     subtitle: 'Overview of your care and upcoming visits',
   },
+  '/patient/book-appointment': {
+    title: 'Book Appointment',
+    subtitle: 'Get doctor recommendations and choose an available slot',
+  },
   '/patient/doctors': {
     title: 'Find Doctors',
     subtitle: 'Search approved specialists by name or department',

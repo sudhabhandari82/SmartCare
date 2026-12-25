@@ -14,6 +14,7 @@ import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import DoctorRegister from './pages/auth/DoctorRegister';
 import PatientDashboard from './pages/patient/PatientDashboard';
+import BookAppointment from './pages/patient/BookAppointment';
 import FindDoctors from './pages/patient/FindDoctors';
 import MyAppointments from './pages/patient/MyAppointments';
 import MedicalHistory from './pages/patient/MedicalHistory';
@@ -113,6 +114,7 @@ function App() {
       >
         <Route index element={<Navigate to="/patient/dashboard" replace />} />
         <Route path="dashboard" element={<PatientDashboard />} />
+        <Route path="book-appointment" element={<BookAppointment />} />
         <Route path="doctors" element={<FindDoctors />} />
         <Route path="appointments" element={<MyAppointments />} />
         <Route path="medical-history" element={<MedicalHistory />} />
