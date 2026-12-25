@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import PublicLayout from './components/layout/PublicLayout';
 import PatientLayout from './layouts/PatientLayout';
 import DoctorLayout from './layouts/DoctorLayout';
+import AdminLayout from './layouts/AdminLayout';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import PhasePlaceholder from './components/common/PhasePlaceholder';
 import Home from './pages/public/Home';
@@ -23,6 +24,12 @@ import DoctorAppointments from './pages/doctor/DoctorAppointments';
 import DoctorPatients from './pages/doctor/DoctorPatients';
 import DoctorAvailability from './pages/doctor/DoctorAvailability';
 import DoctorProfile from './pages/doctor/DoctorProfile';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import ManageDoctors from './pages/admin/ManageDoctors';
+import ManagePatients from './pages/admin/ManagePatients';
+import ManageDepartments from './pages/admin/ManageDepartments';
+import ManageAppointments from './pages/admin/ManageAppointments';
+import AdminReports from './pages/admin/AdminReports';
 
 function App() {
   return (
@@ -58,19 +65,6 @@ function App() {
           }
         />
 
-        {/* Role-protected placeholder for future Admin dashboard */}
-        <Route
-          path="/admin/dashboard"
-          element={
-            <ProtectedRoute allowedRoles={['admin']}>
-              <PhasePlaceholder
-                phase="Scheduled for Future Phase"
-                title="Admin Dashboard"
-                description="You are authenticated as an administrator. The admin dashboard will be implemented in a future phase."
-              />
-            </ProtectedRoute>
-          }
-        />
       </Route>
 
       {/* Protected Doctor Dashboard Routes (approved doctors only) */}
@@ -88,6 +82,24 @@ function App() {
         <Route path="patients" element={<DoctorPatients />} />
         <Route path="availability" element={<DoctorAvailability />} />
         <Route path="profile" element={<DoctorProfile />} />
+      </Route>
+
+      {/* Protected Admin Dashboard Routes */}
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <AdminLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<Navigate to="/admin/dashboard" replace />} />
+        <Route path="dashboard" element={<AdminDashboard />} />
+        <Route path="doctors" element={<ManageDoctors />} />
+        <Route path="patients" element={<ManagePatients />} />
+        <Route path="departments" element={<ManageDepartments />} />
+        <Route path="appointments" element={<ManageAppointments />} />
+        <Route path="reports" element={<AdminReports />} />
       </Route>
 
       {/* Protected Patient Dashboard Routes */}
