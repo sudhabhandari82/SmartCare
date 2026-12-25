@@ -26,6 +26,12 @@ const doctorSchema = new mongoose.Schema(
       min: [0, 'Experience cannot be negative'],
       max: [60, 'Experience cannot exceed 60 years'],
     },
+    bio: {
+      type: String,
+      trim: true,
+      maxlength: [1000, 'Professional description cannot exceed 1000 characters'],
+      default: '',
+    },
   },
   {
     timestamps: true,

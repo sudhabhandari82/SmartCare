@@ -4,6 +4,7 @@ import cors from 'cors';
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import doctorRoutes from './routes/doctorRoutes.js';
 import { errorHandler, notFound } from './middleware/errorMiddleware.js';
 
 const app = express();
@@ -40,8 +41,9 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-// Authentication & Admin routes
+// Authentication, Doctor & Admin routes
 app.use('/api/auth', authRoutes);
+app.use('/api/doctors', doctorRoutes);
 app.use('/api/admin', adminRoutes);
 
 // 404 & centralized error handling

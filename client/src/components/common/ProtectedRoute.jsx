@@ -3,10 +3,11 @@ import { Loader2 } from 'lucide-react';
 import { getDashboardPathForRole, useAuth } from '../../context/AuthContext';
 
 /**
- * Reusable route guard enforcing authentication and optional role checks.
+ * Reusable route guard enforcing authentication, role authorization,
+ * and approved status for doctor routes.
  */
 function ProtectedRoute({ allowedRoles, children }) {
-  const { isAuthenticated, isInitialized, role } = useAuth();
+  const { isAuthenticated, isInitialized, role, user } = useAuth();
   const location = useLocation();
 
   if (!isInitialized) {
@@ -20,6 +21,11 @@ function ProtectedRoute({ allowedRoles, children }) {
 
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  // Defense-in-depth: block unapproved doctors even if token were cached
+  if (role === 'doctor' && user?.approvalStatus !== 'approved') {
+    return <Navigate to="/login" replace />;
   }
 
   if (allowedRoles && !allowedRoles.includes(role)) {

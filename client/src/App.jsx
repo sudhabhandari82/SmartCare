@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import PublicLayout from './components/layout/PublicLayout';
 import PatientLayout from './layouts/PatientLayout';
+import DoctorLayout from './layouts/DoctorLayout';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import PhasePlaceholder from './components/common/PhasePlaceholder';
 import Home from './pages/public/Home';
@@ -17,6 +18,11 @@ import MyAppointments from './pages/patient/MyAppointments';
 import MedicalHistory from './pages/patient/MedicalHistory';
 import Prescriptions from './pages/patient/Prescriptions';
 import PatientProfile from './pages/patient/PatientProfile';
+import DoctorDashboard from './pages/doctor/DoctorDashboard';
+import DoctorAppointments from './pages/doctor/DoctorAppointments';
+import DoctorPatients from './pages/doctor/DoctorPatients';
+import DoctorAvailability from './pages/doctor/DoctorAvailability';
+import DoctorProfile from './pages/doctor/DoctorProfile';
 
 function App() {
   return (
@@ -52,19 +58,7 @@ function App() {
           }
         />
 
-        {/* Role-protected placeholders for future Doctor & Admin dashboards */}
-        <Route
-          path="/doctor/dashboard"
-          element={
-            <ProtectedRoute allowedRoles={['doctor']}>
-              <PhasePlaceholder
-                phase="Scheduled for Future Phase"
-                title="Doctor Dashboard"
-                description="You are authenticated as an approved doctor. The doctor dashboard will be implemented in the next phase."
-              />
-            </ProtectedRoute>
-          }
-        />
+        {/* Role-protected placeholder for future Admin dashboard */}
         <Route
           path="/admin/dashboard"
           element={
@@ -77,6 +71,23 @@ function App() {
             </ProtectedRoute>
           }
         />
+      </Route>
+
+      {/* Protected Doctor Dashboard Routes (approved doctors only) */}
+      <Route
+        path="/doctor"
+        element={
+          <ProtectedRoute allowedRoles={['doctor']}>
+            <DoctorLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<Navigate to="/doctor/dashboard" replace />} />
+        <Route path="dashboard" element={<DoctorDashboard />} />
+        <Route path="appointments" element={<DoctorAppointments />} />
+        <Route path="patients" element={<DoctorPatients />} />
+        <Route path="availability" element={<DoctorAvailability />} />
+        <Route path="profile" element={<DoctorProfile />} />
       </Route>
 
       {/* Protected Patient Dashboard Routes */}
