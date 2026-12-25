@@ -1,13 +1,15 @@
 import mongoose from 'mongoose';
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const userSchema = new mongoose.Schema(
   {
-    fullName: {
+    name: {
       type: String,
-      required: [true, 'Full name is required'],
+      required: [true, 'Name is required'],
       trim: true,
-      minlength: [2, 'Full name must be at least 2 characters'],
-      maxlength: [100, 'Full name cannot exceed 100 characters'],
+      minlength: [2, 'Name must be at least 2 characters'],
+      maxlength: [100, 'Name cannot exceed 100 characters'],
     },
     email: {
       type: String,
@@ -15,6 +17,12 @@ const userSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
+      match: [EMAIL_PATTERN, 'Please provide a valid email address'],
+    },
+    phone: {
+      type: String,
+      trim: true,
+      default: '',
     },
     password: {
       type: String,
@@ -24,12 +32,26 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['patient', 'doctor', 'admin'],
+      enum: {
+        values: ['patient', 'doctor', 'admin'],
+        message: 'Role must be patient, doctor, or admin',
+      },
       default: 'patient',
+      required: true,
     },
-    isApproved: {
+    isActive: {
       type: Boolean,
       default: true,
+    },
+    approvalStatus: {
+      type: String,
+      enum: {
+        values: ['pending', 'approved', 'rejected'],
+        message: 'Approval status must be pending, approved, or rejected',
+      },
+      default: function defaultApprovalStatus() {
+        return this.role === 'doctor' ? 'pending' : 'approved';
+      },
     },
   },
   {

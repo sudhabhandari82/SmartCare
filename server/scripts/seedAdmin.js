@@ -9,6 +9,7 @@ const SALT_ROUNDS = 12;
 async function seedAdmin() {
   const adminName = (process.env.ADMIN_NAME || 'SmartCare Administrator').trim();
   const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const adminPhone = (process.env.ADMIN_PHONE || '').trim();
   const adminPassword = process.env.ADMIN_PASSWORD || '';
 
   if (
@@ -39,7 +40,26 @@ async function seedAdmin() {
 
     if (existingAdmin) {
       if (existingAdmin.role === 'admin') {
-        console.log('Admin account already exists. Skipping seed.');
+        // Keep legacy Phase 5 document aligned with Phase 6 field names if needed
+        let updated = false;
+        if (!existingAdmin.name) {
+          existingAdmin.name = existingAdmin.get('fullName') || adminName;
+          updated = true;
+        }
+        if (existingAdmin.isActive === undefined) {
+          existingAdmin.isActive = true;
+          updated = true;
+        }
+        if (existingAdmin.approvalStatus !== 'approved') {
+          existingAdmin.approvalStatus = 'approved';
+          updated = true;
+        }
+        if (updated) {
+          await existingAdmin.save();
+          console.log('Existing admin account migrated to Phase 6 schema.');
+        } else {
+          console.log('Admin account already exists. Skipping seed.');
+        }
       } else {
         console.error(
           'An account with ADMIN_EMAIL already exists with a different role. Seed aborted.'
@@ -52,11 +72,13 @@ async function seedAdmin() {
     const hashedPassword = await bcrypt.hash(adminPassword, SALT_ROUNDS);
 
     await User.create({
-      fullName: adminName,
+      name: adminName,
       email: adminEmail,
+      phone: adminPhone,
       password: hashedPassword,
       role: 'admin',
-      isApproved: true,
+      isActive: true,
+      approvalStatus: 'approved',
     });
 
     console.log('Initial admin account created successfully.');
